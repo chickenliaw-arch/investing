@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>投資最重要的事｜霍華．馬克斯</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;background:#0a0a0a;display:flex;justify-content:center;align-items:center;font-family:'Noto Serif TC','Georgia',serif;overflow:hidden}
+
+  /* 9:16 直式容器 */
+  #stage{
+    position:relative;
+    width:min(390px, 100vw);
+    height:min(692px, 100vh);
+    overflow:hidden;
+    background:#0d0d0d;
+    border-radius:16px;
+    box-shadow:0 0 60px rgba(0,0,0,.8);
+  }
+
+  /* 所有投影片 */
+  .slide{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;
+    justify-content:center;align-items:center;
+    padding:36px 28px;
+    opacity:0;
+    transform:translateY(40px);
+    transition:opacity .6s ease, transform .6s ease;
+    pointer-events:none;
+  }
+  .slide.active{opacity:1;transform:translateY(0);pointer-events:auto}
+  .slide.exit{opacity:0;transform:translateY(-40px)}
+
+  /* 背景裝飾 */
+  .slide::before{
+    content:'';position:absolute;inset:0;
+    background:radial-gradient(ellipse at 50% 20%, rgba(180,140,80,.12) 0%, transparent 70%);
+    pointer-events:none;
+  }
+
+  /* 封面 */
+  #s0{background:linear-gradient(170deg,#1a1208 0%,#0d0d0d 60%,#0a0e18 100%)}
+  #s0 .badge{font-size:11px;letter-spacing:.18em;color:#b8902a;text-transform:uppercase;margin-bottom:18px;opacity:.9}
+  #s0 h1{font-size:46px;font-weight:700;color:#f0e6c8;line-height:1.15;text-align:center;letter-spacing:.06em}
+  #s0 .subtitle{margin-top:16px;font-size:14px;color:#9a8060;letter-spacing:.12em;text-align:center;line-height:1.6}
+  #s0 .author{margin-top:32px;font-size:13px;color:#c9a84c;letter-spacing:.1em}
+  #s0 .deco{margin-top:28px;width:48px;height:2px;background:linear-gradient(90deg,transparent,#c9a84c,transparent)}
+  #s0 .warren{margin-top:20px;font-size:11px;color:#6a5a3a;text-align:center;line-height:1.6;font-style:italic}
+
+  /* 章節標題片 */
+  .chapter-slide{align-items:flex-start}
+  .chapter-num{font-size:11px;letter-spacing:.2em;color:#c9a84c;margin-bottom:12px;text-transform:uppercase}
+  .chapter-title{font-size:34px;font-weight:700;color:#f0e6c8;line-height:1.25;margin-bottom:20px}
+  .chapter-desc{font-size:14px;color:#9a9080;line-height:1.75}
+  .accent-line{width:36px;height:2px;background:#c9a84c;margin-bottom:24px}
+
+  /* 內容片 */
+  .content-slide{align-items:flex-start}
+  .slide-label{font-size:10px;letter-spacing:.22em;color:#c9a84c;margin-bottom:14px;text-transform:uppercase}
+  .slide-title{font-size:22px;font-weight:600;color:#f0e6c8;margin-bottom:18px;line-height:1.35}
+  .slide-body{font-size:14px;color:#b0a090;line-height:1.85}
+  .slide-body strong{color:#e8d8a0;font-weight:600}
+  .quote-box{
+    border-left:2px solid #c9a84c;
+    padding:14px 16px;
+    margin:14px 0;
+    background:rgba(180,140,60,.07);
+    border-radius:0 8px 8px 0;
+    font-size:13px;color:#d4c090;line-height:1.75;font-style:italic;
+  }
+  .table-box{width:100%;margin-top:14px;border-collapse:collapse;font-size:12px}
+  .table-box th{background:rgba(180,140,60,.15);color:#c9a84c;padding:8px 10px;text-align:left;font-weight:600;border-bottom:1px solid rgba(180,140,60,.2)}
+  .table-box td{padding:9px 10px;color:#b0a090;border-bottom:1px solid rgba(255,255,255,.05)}
+  .table-box tr:last-child td{border-bottom:none}
+  .pill-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .pill{padding:6px 14px;border:1px solid rgba(180,140,60,.4);border-radius:20px;font-size:12px;color:#c9a84c}
+
+  /* 大數字強調 */
+  .big-num{font-size:64px;font-weight:700;color:#c9a84c;line-height:1;margin-bottom:8px}
+  .big-label{font-size:14px;color:#9a9080}
+
+  /* 結語片 */
+  #s_end{background:linear-gradient(170deg,#0a0e18 0%,#0d0d0d 100%);text-align:center}
+  #s_end .final-title{font-size:28px;font-weight:700;color:#f0e6c8;line-height:1.4;margin-bottom:24px}
+  #s_end .final-quote{font-size:14px;color:#9a9080;line-height:1.85;font-style:italic;margin-bottom:28px}
+  #s_end .cta{font-size:11px;letter-spacing:.18em;color:#c9a84c;text-transform:uppercase}
+
+  /* 進度條 */
+  #progress-bar{
+    position:absolute;top:0;left:0;height:3px;
+    background:linear-gradient(90deg,#c9a84c,#e8d890);
+    transition:width .5s ease;border-radius:0 2px 2px 0;
+  }
+
+  /* 控制器 */
+  #controls{
+    position:absolute;bottom:0;left:0;right:0;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 20px 18px;
+    background:linear-gradient(transparent,rgba(0,0,0,.85));
+  }
+  .ctrl-btn{
+    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);
+    border-radius:50%;width:40px;height:40px;color:#fff;font-size:16px;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;
+    transition:background .2s;
+  }
+  .ctrl-btn:hover{background:rgba(255,255,255,.2)}
+  .ctrl-btn:disabled{opacity:.3;cursor:default}
+  #play-btn{width:52px;height:52px;font-size:20px;background:rgba(180,140,60,.3);border-color:rgba(180,140,60,.5)}
+  #play-btn:hover{background:rgba(180,140,60,.5)}
+  .slide-counter{font-size:11px;color:rgba(255,255,255,.45);letter-spacing:.1em}
+
+  /* 字幕 */
+  #subtitle-box{
+    position:absolute;bottom:84px;left:16px;right:16px;
+    background:rgba(0,0,0,.72);backdrop-filter:blur(4px);
+    border-radius:10px;padding:10px 14px;
+    font-size:13px;color:#f0e6c8;line-height:1.6;text-align:center;
+    min-height:48px;display:flex;align-items:center;justify-content:center;
+    transition:opacity .3s;
+  }
+  #subtitle-box.hidden{opacity:0;pointer-events:none}
+
+  /* 字幕切換按鈕 */
+  #cc-btn{
+    position:absolute;top:16px;right:16px;
+    background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.2);
+    border-radius:8px;padding:5px 10px;font-size:11px;color:#fff;
+    cursor:pointer;letter-spacing:.08em;transition:background .2s;z-index:10;
+  }
+  #cc-btn:hover{background:rgba(0,0,0,.7)}
+  #cc-btn.off{color:rgba(255,255,255,.4);border-color:rgba(255,255,255,.1)}
+
+  /* 滑動指示 */
+  .slide-num-top{position:absolute;top:16px;left:16px;font-size:10px;color:rgba(255,255,255,.25);letter-spacing:.1em}
+
+  /* 動畫元素 */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  .slide.active .chapter-num,
+  .slide.active .chapter-title,
+  .slide.active .chapter-desc,
+  .slide.active .slide-label,
+  .slide.active .slide-title,
+  .slide.active .slide-body,
+  .slide.active .quote-box,
+  .slide.active .pill-row,
+  .slide.active .big-num,
+  .slide.active .big-label,
+  .slide.active .table-box{
+    animation:fadeUp .55s ease both;
+  }
+  .slide.active .chapter-title{animation-delay:.1s}
+  .slide.active .chapter-desc{animation-delay:.2s}
+  .slide.active .accent-line{animation-delay:.05s}
+  .slide.active .slide-title{animation-delay:.1s}
+  .slide.active .slide-body{animation-delay:.18s}
+  .slide.active .quote-box{animation-delay:.28s}
+  .slide.active .pill-row{animation-delay:.35s}
+  .slide.active .table-box{animation-delay:.25s}
+  .slide.active .big-num{animation-delay:.08s}
+  .slide.active .big-label{animation-delay:.18s}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="progress-bar"></div>
+  <div id="cc-btn" onclick="toggleCC()">CC 字幕 ✓</div>
+  <span class="slide-num-top" id="slide-num-top">01 / 12</span>
+
+  <!-- ===== 投影片 ===== -->
+
+  <!-- 0: 封面 -->
+  <div class="slide active" id="s0">
+    <div class="badge">價值投資者必讀經典</div>
+    <h1>投資<br>最重要<br>的事</h1>
+    <div class="subtitle">The Most Important Thing<br>Illuminated</div>
+    <div class="deco"></div>
+    <div class="author">霍華・馬克斯 Howard Marks</div>
+    <div class="warren">「一本股神巴菲特讀了兩遍的書」<br>橡樹資本管理公司共同創辦人・20項投資法則</div>
+  </div>
+
+  <!-- 1: 作者介紹 -->
+  <div class="slide chapter-slide" id="s1">
+    <div class="accent-line"></div>
+    <div class="chapter-num">關於作者</div>
+    <div class="chapter-title">誰是<br>霍華・馬克斯？</div>
+    <div class="chapter-desc">
+      橡樹資本管理公司共同創辦人，管理資產超過 <strong style="color:#c9a84c">1,700 億美元</strong>。<br><br>
+      他定期撰寫的「投資備忘錄」（Memo）風靡全球，連巴菲特都說：「每當我看到信箱裡有霍華的備忘錄，就是我第一件要讀的東西。」<br><br>
+      本書集結其 40 年投資智慧精華。
+    </div>
+  </div>
+
+  <!-- 2: 核心主張 -->
+  <div class="slide content-slide" id="s2">
+    <div class="slide-label">核心主張</div>
+    <div class="slide-title">投資沒有<br>「最重要的一件事」<br>而是有 20 件</div>
+    <div class="slide-body">
+      馬克斯認為，優秀的投資表現來自於<strong>多重關鍵要素同時到位</strong>，缺一不可。<br><br>
+      就像鏈條的強度取決於最弱的一環，投資組合的成敗也由最薄弱的環節決定。
+    </div>
+    <div class="quote-box">「投資的目標是打敗大盤——但沒有人能保證做到。真正重要的是：在控制風險的前提下，追求超額報酬。」</div>
+  </div>
+
+  <!-- 3: 第二層思考 -->
+  <div class="slide chapter-slide" id="s3">
+    <div class="accent-line"></div>
+    <div class="chapter-num">第 1 章</div>
+    <div class="chapter-title">學習<br>第二層思考</div>
+    <div class="chapter-desc">
+      第一層思考：「這是好公司，買進！」<br><br>
+      <strong style="color:#c9a84c">第二層思考：「這是好公司，但所有人都認為它很好，所以股價已經高估了……該賣出！」</strong><br><br>
+      卓越的投資人必須比市場想得更深、更遠、更不同。
+    </div>
+  </div>
+
+  <!-- 4: 市場效率 -->
+  <div class="slide content-slide" id="s4">
+    <div class="slide-label">第 2 章</div>
+    <div class="slide-title">理解市場效率<br>與局限性</div>
+    <div class="slide-body">
+      市場大多數時候是<strong>有效率的</strong>——價格已反映公開資訊。<br><br>
+      但「大多數時候」≠「永遠」。當市場情緒極度樂觀或悲觀時，就會產生錯誤定價。
+    </div>
+    <div class="pill-row">
+      <div class="pill">資訊優勢</div>
+      <div class="pill">分析優勢</div>
+      <div class="pill">行為優勢</div>
+    </div>
+    <div class="slide-body" style="margin-top:16px">這三種優勢，是打敗市場的唯一合法途徑。</div>
+  </div>
+
+  <!-- 5: 價值 -->
+  <div class="slide content-slide" id="s5">
+    <div class="slide-label">第 3 章</div>
+    <div class="slide-title">精準估計<br>內在價值</div>
+    <div class="slide-body">
+      投資的本質是：用<strong>低於內在價值的價格</strong>買入資產，等待市場回歸理性。<br><br>
+      問題不在於「這家公司好不好」，而在於：
+    </div>
+    <div class="quote-box">「以這個價格買入，你付出的代價合理嗎？」</div>
+    <div class="slide-body">
+      價值投資的核心：<strong>安全邊際</strong>（Margin of Safety）——即便估值有誤，也能保護你不虧大錢。
+    </div>
+  </div>
+
+  <!-- 6: 風險 -->
+  <div class="slide chapter-slide" id="s6">
+    <div class="accent-line"></div>
+    <div class="chapter-num">第 7–8 章</div>
+    <div class="chapter-title">風險控制<br>是重中之重</div>
+    <div class="chapter-desc">
+      大多數投資人追求報酬，卻忽視風險。馬克斯卻相反：<br><br>
+      <strong style="color:#c9a84c">「不虧錢」比「賺大錢」更重要。</strong><br><br>
+      能在下跌市場少虧，長期複利下來，收益會遠超過那些大起大落的投資人。
+    </div>
+  </div>
+
+  <!-- 7: 鐘擺 -->
+  <div class="slide content-slide" id="s7">
+    <div class="slide-label">第 9 章</div>
+    <div class="slide-title">市場情緒<br>像鐘擺來回擺盪</div>
+    <div class="slide-body">
+      市場永遠在「貪婪」與「恐懼」之間擺動，極少停在中間。
+    </div>
+    <table class="table-box">
+      <tr><th>市場狀態</th><th>投資人情緒</th><th>正確行動</th></tr>
+      <tr><td>泡沫頂峰</td><td>過度樂觀</td><td>減碼、防守</td></tr>
+      <tr><td>崩盤低谷</td><td>極度恐慌</td><td>加碼、進攻</td></tr>
+      <tr><td>正常區間</td><td>理性</td><td>持續評估</td></tr>
+    </table>
+    <div class="slide-body" style="margin-top:14px">聰明的投資人要能感知目前鐘擺的位置。</div>
+  </div>
+
+  <!-- 8: 逆向思考 -->
+  <div class="slide content-slide" id="s8">
+    <div class="slide-label">第 11 章</div>
+    <div class="slide-title">逆向投資者<br>的勇氣</div>
+    <div class="slide-body">
+      當所有人都看好時，你必須問：「是否已經過熱？」<br>
+      當所有人都恐慌時，你必須問：「這裡有沒有機會？」
+    </div>
+    <div class="quote-box">「要在別人貪婪時恐懼，在別人恐懼時貪婪。」<br>——巴菲特（與馬克斯的理念高度契合）</div>
+    <div class="slide-body">但逆向思考≠為反對而反對，必須有<strong>確實的分析支撐</strong>。</div>
+  </div>
+
+  <!-- 9: 運氣與技巧 -->
+  <div class="slide content-slide" id="s9">
+    <div class="slide-label">第 15 章</div>
+    <div class="slide-title">投資表現中<br>運氣的角色</div>
+    <div class="slide-body">
+      短期績效可能大部分來自運氣，只有<strong>長期且持續穩定</strong>的超額報酬才能證明真正的能力。
+    </div>
+    <div class="big-num">3–5<span style="font-size:28px">年</span></div>
+    <div class="big-label">至少需要這麼長的時間，才能分辨技巧與運氣</div>
+    <div class="slide-body" style="margin-top:16px">
+      誠實面對自己的過去績效：你的成功有多少是靠判斷？有多少只是剛好市場在漲？
+    </div>
+  </div>
+
+  <!-- 10: 20個法則 -->
+  <div class="slide content-slide" id="s10">
+    <div class="slide-label">20 項投資法則精華</div>
+    <div class="slide-title">你需要同時做對<br>這些事</div>
+    <div class="pill-row">
+      <div class="pill">第二層思考</div>
+      <div class="pill">理解市場效率</div>
+      <div class="pill">精算內在價值</div>
+      <div class="pill">控制風險</div>
+      <div class="pill">識別市場週期</div>
+      <div class="pill">逆向操作</div>
+      <div class="pill">理解運氣</div>
+      <div class="pill">防禦性投資</div>
+      <div class="pill">避免陷阱</div>
+      <div class="pill">把握機會</div>
+    </div>
+    <div class="slide-body" style="margin-top:16px">
+      每一條都是投資成功的必要條件，而非充分條件。<strong>缺一不可。</strong>
+    </div>
+  </div>
+
+  <!-- 11: 結語 -->
+  <div class="slide" id="s_end">
+    <div class="final-title">投資最重要的事<br>是——<br>全部都重要</div>
+    <div class="final-quote">
+      「超越市場需要獨特的見解。<br>要有與眾不同的想法，<br>而且這個想法必須是正確的。」
+    </div>
+    <div class="deco" style="margin:0 auto 20px;width:36px;height:2px;background:linear-gradient(90deg,transparent,#c9a84c,transparent)"></div>
+    <div class="cta">霍華・馬克斯｜橡樹資本</div>
+  </div>
+
+  <!-- 字幕框 -->
+  <div id="subtitle-box">歡迎收看《投資最重要的事》解說</div>
+
+  <!-- 控制器 -->
+  <div id="controls">
+    <button class="ctrl-btn" id="prev-btn" onclick="prevSlide()" disabled>&#9664;</button>
+    <button class="ctrl-btn" id="play-btn" onclick="togglePlay()">&#9654;</button>
+    <span class="slide-counter" id="counter">1 / 12</span>
+    <button class="ctrl-btn" id="next-btn" onclick="nextSlide()">&#9654;</button>
+  </div>
+</div>
+
+<script>
+const SLIDES = [
+  {
+    narration: "歡迎收看《投資最重要的事》解說。這是一本股神巴菲特讀了兩遍的書，由橡樹資本管理公司共同創辦人霍華・馬克斯所著，集結其四十年投資智慧。",
+    duration: 7000
+  },
+  {
+    narration: "霍華・馬克斯是誰？他是橡樹資本管理公司共同創辦人，管理資產超過一千七百億美元。他定期撰寫的投資備忘錄風靡全球，連巴菲特都說，每當看到信箱裡有霍華的備忘錄，就是他第一件要讀的東西。",
+    duration: 9000
+  },
+  {
+    narration: "本書的核心主張是：投資沒有最重要的一件事，而是有二十件。就像鏈條的強度取決於最弱的一環，投資組合的成敗也由最薄弱的環節決定。",
+    duration: 8000
+  },
+  {
+    narration: "第一章講「第二層思考」。第一層思考說，這是好公司，買進！但第二層思考說，這確實是好公司，但所有人都這樣認為，所以股價已被高估，應該賣出！卓越的投資人必須比市場想得更深、更遠、更不同。",
+    duration: 10000
+  },
+  {
+    narration: "第二章探討市場效率。市場大多數時候是有效率的，但不是永遠。要打敗市場，你需要三種優勢：資訊優勢、分析優勢、或者行為優勢，三者缺一不可。",
+    duration: 8000
+  },
+  {
+    narration: "第三章講精準估計內在價值。投資的本質是用低於內在價值的價格買入資產，等待市場回歸理性。核心概念是「安全邊際」——即便你的估值有誤，也能保護你不虧大錢。",
+    duration: 9000
+  },
+  {
+    narration: "第七和第八章討論風險控制。大多數人追求報酬，卻忽視風險。馬克斯卻相反，他認為「不虧錢」比「賺大錢」更重要。能在下跌市場少虧，長期複利下來，收益遠超大起大落的投資人。",
+    duration: 9000
+  },
+  {
+    narration: "第九章描述市場情緒像鐘擺。市場永遠在貪婪與恐懼之間擺動，極少停在中間。在泡沫頂峰時要減碼防守，在崩盤低谷時要勇敢加碼，聰明的投資人要能感知目前鐘擺的位置。",
+    duration: 9000
+  },
+  {
+    narration: "第十一章談逆向投資的勇氣。當所有人看好時，要問是否已經過熱。當所有人恐慌時，要問這裡有沒有機會。但逆向思考不等於為反對而反對，必須有確實的分析支撐。",
+    duration: 9000
+  },
+  {
+    narration: "第十五章討論運氣在投資中的角色。短期績效可能大部分來自運氣，至少需要三到五年，才能分辨技巧與運氣。要誠實問自己：你的成功有多少是靠判斷，有多少只是剛好市場在漲？",
+    duration: 9000
+  },
+  {
+    narration: "書中二十項投資法則精華包括：第二層思考、理解市場效率、精算內在價值、控制風險、識別市場週期、逆向操作、理解運氣、防禦性投資等。每一條都是必要條件，缺一不可。",
+    duration: 9000
+  },
+  {
+    narration: "最後，馬克斯說：超越市場需要獨特的見解。要有與眾不同的想法，而且這個想法必須是正確的。投資最重要的事——是全部都重要。感謝收看。",
+    duration: 8000
+  }
+];
+
+let current = 0;
+let isPlaying = false;
+let autoTimer = null;
+let speechUtter = null;
+let ccVisible = true;
+
+const slides = document.querySelectorAll('.slide');
+const progressBar = document.getElementById('progress-bar');
+const subtitleBox = document.getElementById('subtitle-box');
+const counter = document.getElementById('counter');
+const slideNumTop = document.getElementById('slide-num-top');
+const prevBtn = document.getElementById('prev-btn');
+const nextBtn = document.getElementById('next-btn');
+const playBtn = document.getElementById('play-btn');
+const ccBtn = document.getElementById('cc-btn');
+
+function goTo(idx){
+  slides[current].classList.remove('active');
+  slides[current].classList.add('exit');
+  setTimeout(()=>slides[current].classList.remove('exit'), 650);
+  current = idx;
+  slides[current].classList.add('active');
+  updateUI();
+}
+
+function updateUI(){
+  const total = slides.length;
+  progressBar.style.width = ((current + 1) / total * 100) + '%';
+  counter.textContent = (current + 1) + ' / ' + total;
+  slideNumTop.textContent = String(current + 1).padStart(2,'0') + ' / ' + String(total).padStart(2,'0');
+  prevBtn.disabled = current === 0;
+  nextBtn.disabled = current === total - 1;
+  subtitleBox.textContent = SLIDES[current]?.narration?.slice(0, 60) + '…' || '';
+}
+
+function prevSlide(){
+  stopSpeech();
+  clearAutoTimer();
+  if(current > 0) goTo(current - 1);
+}
+
+function nextSlide(){
+  stopSpeech();
+  clearAutoTimer();
+  if(current < slides.length - 1) goTo(current + 1);
+  else{ isPlaying = false; playBtn.innerHTML = '&#9654;'; }
+}
+
+function clearAutoTimer(){ clearTimeout(autoTimer); autoTimer = null; }
+
+function stopSpeech(){
+  if(speechSynthesis){ speechSynthesis.cancel(); }
+}
+
+function speak(text, onEnd){
+  if(!window.speechSynthesis) return onEnd && onEnd();
+  speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'zh-TW';
+  utter.rate = 0.95;
+  utter.pitch = 1.0;
+
+  // 選擇中文語音
+  const voices = speechSynthesis.getVoices();
+  const zhVoice = voices.find(v=>v.lang.startsWith('zh') && v.lang.includes('TW'))
+    || voices.find(v=>v.lang.startsWith('zh'))
+    || null;
+  if(zhVoice) utter.voice = zhVoice;
+
+  // 更新字幕
+  utter.onboundary = (e)=>{
+    if(!ccVisible) return;
+    if(e.name === 'word'){
+      const spoken = text.substring(0, e.charIndex + e.charLength);
+      const seg = text.substring(Math.max(0, e.charIndex - 24), e.charIndex + e.charLength + 1);
+      subtitleBox.textContent = seg;
+    }
+  };
+  utter.onend = ()=>{ subtitleBox.textContent = ''; onEnd && onEnd(); };
+  utter.onerror = ()=>{ subtitleBox.textContent = ''; onEnd && onEnd(); };
+  speechSynthesis.speak(utter);
+  speechUtter = utter;
+}
+
+function playSlide(){
+  if(!isPlaying) return;
+  const data = SLIDES[current];
+  if(!data) return;
+  subtitleBox.textContent = data.narration;
+
+  speak(data.narration, ()=>{
+    if(!isPlaying) return;
+    autoTimer = setTimeout(()=>{
+      if(current < slides.length - 1){
+        goTo(current + 1);
+        setTimeout(playSlide, 300);
+      } else {
+        isPlaying = false;
+        playBtn.innerHTML = '&#9654;';
+      }
+    }, 800);
+  });
+}
+
+function togglePlay(){
+  if(isPlaying){
+    isPlaying = false;
+    stopSpeech();
+    clearAutoTimer();
+    playBtn.innerHTML = '&#9654;';
+  } else {
+    isPlaying = true;
+    playBtn.innerHTML = '&#9646;&#9646;';
+    // 等語音列表載入
+    if(speechSynthesis.getVoices().length === 0){
+      speechSynthesis.addEventListener('voiceschanged', ()=>playSlide(), {once:true});
+    } else {
+      playSlide();
+    }
+  }
+}
+
+function toggleCC(){
+  ccVisible = !ccVisible;
+  if(ccVisible){
+    subtitleBox.classList.remove('hidden');
+    ccBtn.textContent = 'CC 字幕 ✓';
+    ccBtn.classList.remove('off');
+  } else {
+    subtitleBox.classList.add('hidden');
+    ccBtn.textContent = 'CC 字幕';
+    ccBtn.classList.add('off');
+  }
+}
+
+// 鍵盤控制
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight'||e.key===' ') nextSlide();
+  if(e.key==='ArrowLeft') prevSlide();
+  if(e.key==='p'||e.key==='P') togglePlay();
+});
+
+// 初始化
+updateUI();
+// 預載語音
+if(window.speechSynthesis) speechSynthesis.getVoices();
+</script>
+</body>
+</html>
